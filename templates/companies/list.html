@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <div class="page-subtitle">Partner employers, HR contacts, and active job openings</div>
+  <a href="{% url 'company_create' %}" class="btn btn-primary">+ Add Company</a>
+</div>
+
+<section class="card filter-card">
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ filters.q }}" placeholder="Search company name, code, industry, location...">
+    <select name="company_type">
+      <option value="">All Types</option>
+      <option value="MNC" {% if filters.company_type == 'MNC' %}selected{% endif %}>MNC</option>
+      <option value="MID_SIZE" {% if filters.company_type == 'MID_SIZE' %}selected{% endif %}>Mid-Size</option>
+      <option value="STARTUP" {% if filters.company_type == 'STARTUP' %}selected{% endif %}>Startup</option>
+      <option value="CONSULTANCY" {% if filters.company_type == 'CONSULTANCY' %}selected{% endif %}>Consultancy</option>
+    </select>
+    <select name="status">
+      <option value="">All Status</option>
+      <option value="ACTIVE" {% if filters.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+      <option value="INACTIVE" {% if filters.status == 'INACTIVE' %}selected{% endif %}>Inactive</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{% url 'company_list' %}" class="btn btn-ghost">Reset</a>
+  </form>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Company</th>
+          <th>Industry &amp; Type</th>
+          <th>HR Contact</th>
+          <th>Open Jobs</th>
+          <th>Placed</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for comp in companies %}
+          <tr>
+            <td class="mono">{{ comp.company_code }}</td>
+            <td>
+              <a href="{% url 'company_detail' comp.company_id %}" class="link-strong">{{ comp.company_name }}</a>
+              <div class="muted small">{{ comp.location|default:"—" }}</div>
+            </td>
+            <td>
+              <div>{{ comp.industry|default:"—" }}</div>
+              <div class="muted small">{{ comp.company_type|default:"—"|labelize }}</div>
+            </td>
+            <td>
+              <div>{{ comp.hr_name|default:"—" }}</div>
+              <div class="muted small">{{ comp.hr_email|default:"" }}</div>
+            </td>
+            <td class="num-col">{{ comp.open_jobs_count }}</td>
+            <td class="num-col">{{ comp.total_placements }}</td>
+            <td><span class="badge {{ comp.status|status_badge }}">{{ comp.status|labelize }}</span></td>
+            <td class="text-right">
+              <div class="table-actions">
+                <a href="{% url 'company_detail' comp.company_id %}" class="btn btn-ghost btn-sm">View</a>
+                <a href="{% url 'company_edit' comp.company_id %}" class="btn btn-ghost btn-sm">Edit</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="empty-cell">No companies found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

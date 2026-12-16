@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <a href="{% url 'interview_list' %}" class="btn btn-ghost">&larr; Back to Interviews</a>
+</div>
+
+<article class="card form-card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Schedule Interview Round</h2>
+      <p class="card-sub">Only applications in Shortlisted or Interviewed stages can be scheduled.</p>
+    </div>
+  </div>
+
+  <form method="post" class="form-grid">
+    {% csrf_token %}
+
+    <div class="form-field form-field-full">
+      <label for="application_id">Application *</label>
+      <select id="application_id" name="application_id" required>
+        <option value="">Select shortlisted / interviewed application...</option>
+        {% for app in eligible_apps %}
+          <option value="{{ app.application_id }}" {% if selected_app_id == app.application_id|stringformat:"s" %}selected{% endif %}>
+            {{ app.application_code }} — {{ app.candidate.full_name }} &rarr; {{ app.job.job_title }} ({{ app.job.company.company_name }}) [{{ app.application_status }}]
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="round_type">Round Type *</label>
+      <select id="round_type" name="round_type">
+        <option value="TECHNICAL">Technical</option>
+        <option value="CODING">Coding</option>
+        <option value="MANAGERIAL">Managerial</option>
+        <option value="HR">HR</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="mode">Mode *</label>
+      <select id="mode" name="mode">
+        <option value="ONLINE">Online</option>
+        <option value="OFFLINE">Offline</option>
+        <option value="TELEPHONIC">Telephonic</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="scheduled_date">Scheduled Date *</label>
+      <input type="date" id="scheduled_date" name="scheduled_date" value="{{ form_data.scheduled_date|default:default_date }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="scheduled_time">Scheduled Time</label>
+      <input type="time" id="scheduled_time" name="scheduled_time" value="{{ form_data.scheduled_time|default:'11:00' }}">
+    </div>
+
+    <div class="form-field">
+      <label for="interviewer_name">Interviewer Name</label>
+      <input type="text" id="interviewer_name" name="interviewer_name" placeholder="e.g. Amit Kulkarni"
+             value="{{ form_data.interviewer_name|default:'' }}">
+    </div>
+
+    <div class="form-field">
+      <label for="meeting_or_location">Meeting Link / Location</label>
+      <input type="text" id="meeting_or_location" name="meeting_or_location" placeholder="https://meet.example.com/... or Pune Office"
+             value="{{ form_data.meeting_or_location|default:'' }}">
+    </div>
+
+    <div class="form-actions form-field-full">
+      <a href="{% url 'interview_list' %}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Schedule Round</button>
+    </div>
+  </form>
+</article>
+{% endblock %}

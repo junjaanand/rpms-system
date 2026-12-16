@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <a href="{% url 'company_list' %}" class="btn btn-ghost">&larr; Back to Companies</a>
+  <div class="btn-group">
+    <a href="{% url 'job_create' %}" class="btn btn-primary">+ Post Job</a>
+    <a href="{% url 'company_edit' company.company_id %}" class="btn btn-secondary">Edit Company</a>
+    <form method="post" action="{% url 'company_toggle_status' company.company_id %}" class="inline-form"
+          data-confirm="Confirm changing {{ company.company_name }} status?">
+      {% csrf_token %}
+      <button type="submit" class="btn {% if company.status == 'ACTIVE' %}btn-danger-outline{% else %}btn-secondary{% endif %}">
+        {% if company.status == 'ACTIVE' %}Deactivate{% else %}Activate{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+<section class="grid-2col">
+  <article class="card">
+    <div class="detail-header">
+      <div>
+        <div class="mono muted">{{ company.company_code }}</div>
+        <h2 class="detail-title">{{ company.company_name }}</h2>
+      </div>
+      <span class="badge {{ company.status|status_badge }}">{{ company.status|labelize }}</span>
+    </div>
+
+    <dl class="detail-grid">
+      <div><dt>Industry</dt><dd>{{ company.industry|default:"—" }}</dd></div>
+      <div><dt>Company Type</dt><dd>{{ company.company_type|default:"—"|labelize }}</dd></div>
+      <div><dt>Location</dt><dd>{{ company.location|default:"—" }}</dd></div>
+      <div><dt>Website</dt><dd>{{ company.website|default:"—" }}</dd></div>
+      <div><dt>HR Name</dt><dd>{{ company.hr_name|default:"—" }}</dd></div>
+      <div><dt>HR Email</dt><dd>{{ company.hr_email|default:"—" }}</dd></div>
+      <div><dt>HR Mobile</dt><dd>{{ company.hr_mobile|default:"—" }}</dd></div>
+    </dl>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <h2 class="card-title">Jobs &amp; Placements</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Job Title</th>
+            <th>Openings</th>
+            <th>Applicants</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+            <tr>
+              <td class="mono">{{ job.job_code }}</td>
+              <td><a href="{% url 'job_detail' job.job_id %}" class="link-strong">{{ job.job_title }}</a></td>
+              <td>{{ job.openings }}</td>
+              <td>{{ job.applicant_count }}</td>
+              <td><span class="badge {{ job.status|status_badge }}">{{ job.status|labelize }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty-cell">No jobs posted for this company yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+{% endblock %}

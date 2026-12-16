@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <div class="page-subtitle">Showing <strong>{{ total_count }}</strong> candidate{{ total_count|pluralize }}</div>
+  <a href="{% url 'candidate_create' %}" class="btn btn-primary">+ Add Candidate</a>
+</div>
+
+<section class="card filter-card">
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ filters.q }}" placeholder="Search name, code, email, mobile, college...">
+    <select name="tech">
+      <option value="">All Technologies</option>
+      {% for t in technologies %}
+        <option value="{{ t }}" {% if filters.tech == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+    <select name="profile_status">
+      <option value="">All Profile Status</option>
+      <option value="ACTIVE" {% if filters.profile_status == 'ACTIVE' %}selected{% endif %}>Active</option>
+      <option value="INACTIVE" {% if filters.profile_status == 'INACTIVE' %}selected{% endif %}>Inactive</option>
+      <option value="ON_HOLD" {% if filters.profile_status == 'ON_HOLD' %}selected{% endif %}>On Hold</option>
+      <option value="BLACKLISTED" {% if filters.profile_status == 'BLACKLISTED' %}selected{% endif %}>Blacklisted</option>
+    </select>
+    <select name="placement_status">
+      <option value="">All Placement Status</option>
+      <option value="NOT_PLACED" {% if filters.placement_status == 'NOT_PLACED' %}selected{% endif %}>Not Placed</option>
+      <option value="PLACED" {% if filters.placement_status == 'PLACED' %}selected{% endif %}>Placed</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{% url 'candidate_list' %}" class="btn btn-ghost">Reset</a>
+  </form>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Candidate</th>
+          <th>Qualification</th>
+          <th>Technology</th>
+          <th>Score / Backlogs</th>
+          <th>Profile</th>
+          <th>Placement</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in candidates %}
+          <tr>
+            <td class="mono">{{ c.candidate_code }}</td>
+            <td>
+              <a href="{% url 'candidate_detail' c.candidate_id %}" class="link-strong">{{ c.full_name }}</a>
+              <div class="muted small">{{ c.email }} &bull; {{ c.mobile }}</div>
+            </td>
+            <td>
+              <div>{{ c.qualification }}</div>
+              <div class="muted small">Batch {{ c.passing_year }}</div>
+            </td>
+            <td>{{ c.primary_technology|default:"—" }}</td>
+            <td class="num-col">
+              <div><strong>{{ c.percentage|default:"0" }}%</strong></div>
+              <div class="muted small">{{ c.backlog_count }} backlog{{ c.backlog_count|pluralize }}</div>
+            </td>
+            <td><span class="badge {{ c.profile_status|status_badge }}">{{ c.profile_status|labelize }}</span></td>
+            <td><span class="badge {{ c.placement_status|status_badge }}">{{ c.placement_status|labelize }}</span></td>
+            <td class="text-right">
+              <div class="table-actions">
+                <a href="{% url 'candidate_detail' c.candidate_id %}" class="btn btn-ghost btn-sm">View</a>
+                <a href="{% url 'candidate_edit' c.candidate_id %}" class="btn btn-ghost btn-sm">Edit</a>
+                <a href="{% url 'application_apply' %}?candidate_id={{ c.candidate_id }}" class="btn btn-secondary btn-sm">Apply</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="empty-cell">No candidates match your filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

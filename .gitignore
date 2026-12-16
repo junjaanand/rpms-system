@@ -1,0 +1,24 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Django / runtime artifacts
+db.sqlite3
+staticfiles/
+media/
+activity_log.txt
+*.log
+.env
+.env.*
+
+# OS / IDE temp files
+.DS_Store
+Thumbs.db
+.idea/

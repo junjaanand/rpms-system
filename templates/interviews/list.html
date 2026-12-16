@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <div class="page-subtitle">Schedule rounds, manage attendance, and submit structured feedback</div>
+  <a href="{% url 'interview_schedule' %}" class="btn btn-primary">+ Schedule Interview</a>
+</div>
+
+<section class="card filter-card">
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ filters.q }}" placeholder="Search candidate, app code, job, interviewer...">
+    <select name="mode">
+      <option value="">All Modes</option>
+      <option value="ONLINE" {% if filters.mode == 'ONLINE' %}selected{% endif %}>Online</option>
+      <option value="OFFLINE" {% if filters.mode == 'OFFLINE' %}selected{% endif %}>Offline</option>
+      <option value="TELEPHONIC" {% if filters.mode == 'TELEPHONIC' %}selected{% endif %}>Telephonic</option>
+    </select>
+    <select name="status">
+      <option value="">All Status</option>
+      <option value="SCHEDULED" {% if filters.status == 'SCHEDULED' %}selected{% endif %}>Scheduled</option>
+      <option value="COMPLETED" {% if filters.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+      <option value="RESCHEDULED" {% if filters.status == 'RESCHEDULED' %}selected{% endif %}>Rescheduled</option>
+      <option value="CANCELLED" {% if filters.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+      <option value="NO_SHOW" {% if filters.status == 'NO_SHOW' %}selected{% endif %}>No Show</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{% url 'interview_list' %}" class="btn btn-ghost">Reset</a>
+  </form>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Application</th>
+          <th>Candidate &amp; Role</th>
+          <th>Round</th>
+          <th>Schedule &amp; Mode</th>
+          <th>Interviewer</th>
+          <th>Status</th>
+          <th>Feedback</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for iv in interviews %}
+          <tr>
+            <td class="mono"><a href="{% url 'application_detail' iv.application_id %}" class="link-strong">{{ iv.application.application_code }}</a></td>
+            <td>
+              <div><strong>{{ iv.application.candidate.full_name }}</strong></div>
+              <div class="muted small">{{ iv.application.job.job_title }} @ {{ iv.application.job.company.company_name }}</div>
+            </td>
+            <td><span class="badge badge-info">R{{ iv.round_number }} &bull; {{ iv.round_type }}</span></td>
+            <td>
+              <div>{{ iv.scheduled_date }} {{ iv.scheduled_time|default:"" }}</div>
+              <div class="muted small">{{ iv.mode|labelize }}</div>
+            </td>
+            <td>{{ iv.interviewer_name|default:"—" }}</td>
+            <td><span class="badge {{ iv.status|status_badge }}">{{ iv.status|labelize }}</span></td>
+            <td>
+              {% if iv.feedback %}
+                <span class="badge {{ iv.feedback.recommendation|status_badge }}">
+                  {{ iv.feedback.recommendation|labelize }} ({{ iv.feedback.overall_rating }}/5)
+                </span>
+              {% else %}
+                <span class="muted small">Pending</span>
+              {% endif %}
+            </td>
+            <td class="text-right">
+              <div class="table-actions">
+                <a href="{% url 'interview_feedback' iv.interview_id %}" class="btn btn-secondary btn-sm">
+                  {% if iv.feedback %}View{% else %}Record Feedback{% endif %}
+                </a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="empty-cell">No interview rounds found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

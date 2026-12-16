@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <div class="page-subtitle">Real-time overview of candidates, open requisitions, pipeline health, and placements.</div>
+  <div class="btn-group">
+    <a href="{% url 'candidate_create' %}" class="btn btn-secondary">+ Add Candidate</a>
+    <a href="{% url 'job_create' %}" class="btn btn-secondary">+ Post Job</a>
+    <a href="{% url 'application_apply' %}" class="btn btn-primary">Check Eligibility &amp; Apply</a>
+  </div>
+</div>
+
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <div class="kpi-label">Active Candidates</div>
+    <div class="kpi-value">{{ kpis.active_candidates }}</div>
+    <div class="kpi-meta">{{ kpis.total_candidates }} total &bull; {{ kpis.placed_candidates }} placed</div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-label">Open Jobs</div>
+    <div class="kpi-value">{{ kpis.open_jobs_count }}</div>
+    <div class="kpi-meta">{{ kpis.total_openings }} openings across {{ kpis.active_companies }} companies</div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-label">Total Applications</div>
+    <div class="kpi-value">{{ kpis.total_applications }}</div>
+    <div class="kpi-meta">{{ kpis.eligible_applications }} eligible &bull; {{ kpis.pending_offers }} active offers</div>
+  </article>
+
+  <article class="kpi-card kpi-card-accent">
+    <div class="kpi-label">Confirmed Joined</div>
+    <div class="kpi-value">{{ kpis.joined_count }}</div>
+    <div class="kpi-meta">Avg {{ kpis.avg_lpa }} LPA &bull; Peak {{ kpis.max_lpa }} LPA</div>
+  </article>
+</section>
+
+<section class="grid-2col">
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Recruitment Pipeline Breakdown</h2>
+        <p class="card-sub">Distribution of applications across workflow stages</p>
+      </div>
+      <a href="{% url 'application_list' %}" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    <div class="bar-chart" data-bar-chart>
+      {% for item in status_breakdown %}
+        <div class="bar-row">
+          <div class="bar-label">
+            <span class="badge {{ item.status|status_badge }}">{{ item.status|labelize }}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: {{ item.pct }}%"></div>
+          </div>
+          <div class="bar-value">{{ item.total }} <span class="muted">({{ item.pct }}%)</span></div>
+        </div>
+      {% empty %}
+        <div class="empty-state-sm">No applications recorded yet.</div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Candidates by Primary Technology</h2>
+        <p class="card-sub">Placed vs unplaced talent pool breakdown</p>
+      </div>
+      <a href="{% url 'reports_dashboard' %}" class="btn btn-ghost btn-sm">Full reports</a>
+    </div>
+    <div class="tech-list">
+      {% for row in tech_breakdown %}
+        <div class="tech-item">
+          <div class="tech-item-top">
+            <strong>{{ row.technology }}</strong>
+            <span>{{ row.total }} candidates ({{ row.placed }} placed)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" data-width-pct="{% widthratio row.total kpis.total_candidates 100 %}"></div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty-state-sm">No candidate records found.</div>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="grid-2col">
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Upcoming Interviews</h2>
+        <p class="card-sub">Scheduled and rescheduled rounds</p>
+      </div>
+      <a href="{% url 'interview_schedule' %}" class="btn btn-secondary btn-sm">+ Schedule</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Role &amp; Company</th>
+            <th>Round</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for iv in upcoming_interviews %}
+            <tr>
+              <td><strong>{{ iv.application.candidate.full_name }}</strong></td>
+              <td>
+                <div>{{ iv.application.job.job_title }}</div>
+                <div class="muted small">{{ iv.application.job.company.company_name }}</div>
+              </td>
+              <td><span class="badge badge-info">R{{ iv.round_number }} {{ iv.round_type }}</span></td>
+              <td>{{ iv.scheduled_date }}</td>
+              <td><a href="{% url 'interview_feedback' iv.interview_id %}" class="btn btn-ghost btn-sm">Feedback</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty-cell">No pending interviews scheduled.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Recent Activity Log</h2>
+        <p class="card-sub">Latest system events (synced to MySQL &amp; activity_log.txt)</p>
+      </div>
+      <a href="{% url 'reports_dashboard' %}#activity-logs" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    <ul class="activity-feed">
+      {% for log in recent_logs %}
+        <li class="activity-item">
+          <div class="activity-dot"></div>
+          <div class="activity-body">
+            <div class="activity-title">
+              <span class="badge badge-neutral">{{ log.module_name }}</span>
+              <strong>{{ log.action_name }}</strong>
+              {% if log.record_id %}<span class="mono">{{ log.record_id }}</span>{% endif %}
+            </div>
+            <div class="activity-desc">{{ log.description|default:"—" }}</div>
+            <div class="activity-time">{{ log.logged_at|date:"d M Y, H:i" }}</div>
+          </div>
+        </li>
+      {% empty %}
+        <li class="empty-state-sm">No activity logs recorded yet.</li>
+      {% endfor %}
+    </ul>
+  </article>
+</section>
+{% endblock %}

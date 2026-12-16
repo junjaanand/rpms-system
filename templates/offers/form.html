@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <a href="{% url 'offer_list' %}" class="btn btn-ghost">&larr; Back to Offers</a>
+</div>
+
+<article class="card form-card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Create Job Offer</h2>
+      <p class="card-sub">Only applications in Selected status without an existing offer appear here.</p>
+    </div>
+  </div>
+
+  <form method="post" class="form-grid">
+    {% csrf_token %}
+
+    <div class="form-field form-field-full">
+      <label for="application_id">Selected Application *</label>
+      <select id="application_id" name="application_id" required>
+        <option value="">Choose selected candidate application...</option>
+        {% for app in eligible_apps %}
+          <option value="{{ app.application_id }}" {% if selected_app_id == app.application_id|stringformat:"s" %}selected{% endif %}>
+            {{ app.application_code }} — {{ app.candidate.full_name }} | {{ app.job.job_title }} @ {{ app.job.company.company_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="designation">Designation *</label>
+      <input type="text" id="designation" name="designation"
+             value="{{ selected_app.job.job_title|default:'' }}" placeholder="e.g. Associate Software Engineer" required>
+    </div>
+
+    <div class="form-field">
+      <label for="offered_package_lpa">Offered Package (LPA) *</label>
+      <input type="number" step="0.1" min="0" id="offered_package_lpa" name="offered_package_lpa"
+             value="{{ selected_app.job.min_package_lpa|default:'4.5' }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="offer_date">Offer Date *</label>
+      <input type="date" id="offer_date" name="offer_date" value="{{ default_offer_date }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="expected_joining_date">Expected Joining Date</label>
+      <input type="date" id="expected_joining_date" name="expected_joining_date" value="{{ default_joining_date }}">
+    </div>
+
+    <div class="form-field form-field-full">
+      <label for="remarks">Remarks</label>
+      <textarea id="remarks" name="remarks" rows="2" placeholder="Compensation breakdown or joining terms..."></textarea>
+    </div>
+
+    <div class="form-actions form-field-full">
+      <a href="{% url 'offer_list' %}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Issue Offer</button>
+    </div>
+  </form>
+</article>
+{% endblock %}

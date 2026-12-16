@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <div class="page-subtitle">Manage job requisitions, eligibility criteria, openings, and deadlines</div>
+  <a href="{% url 'job_create' %}" class="btn btn-primary">+ Post New Job</a>
+</div>
+
+<section class="card filter-card">
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ filters.q }}" placeholder="Search job title, code, company, qualification...">
+    <select name="company_id">
+      <option value="">All Companies</option>
+      {% for comp in companies %}
+        <option value="{{ comp.company_id }}" {% if filters.company_id == comp.company_id|stringformat:"s" %}selected{% endif %}>
+          {{ comp.company_name }}
+        </option>
+      {% endfor %}
+    </select>
+    <select name="location">
+      <option value="">All Locations</option>
+      {% for loc in locations %}
+        <option value="{{ loc }}" {% if filters.location == loc %}selected{% endif %}>{{ loc }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All Status</option>
+      <option value="OPEN" {% if filters.status == 'OPEN' %}selected{% endif %}>Open</option>
+      <option value="CLOSED" {% if filters.status == 'CLOSED' %}selected{% endif %}>Closed</option>
+      <option value="DRAFT" {% if filters.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+      <option value="CANCELLED" {% if filters.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{% url 'job_list' %}" class="btn btn-ghost">Reset</a>
+  </form>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Job &amp; Company</th>
+          <th>Criteria</th>
+          <th>Package</th>
+          <th>Openings / Apps</th>
+          <th>Deadline</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+          <tr>
+            <td class="mono">{{ job.job_code }}</td>
+            <td>
+              <a href="{% url 'job_detail' job.job_id %}" class="link-strong">{{ job.job_title }}</a>
+              <div class="muted small">{{ job.company.company_name }} &bull; {{ job.location }}</div>
+            </td>
+            <td>
+              <div>Min {{ job.min_percentage|default:"0" }}% &bull; Backlogs &le; {{ job.max_backlogs }}</div>
+              <div class="muted small">Batch {{ job.min_passing_year|default:"Any" }}–{{ job.max_passing_year|default:"Any" }}</div>
+            </td>
+            <td class="num-col">{{ job.min_package_lpa|default:"0" }}–{{ job.max_package_lpa|default:"0" }} LPA</td>
+            <td class="num-col">{{ job.openings }} / {{ job.applicant_count }}</td>
+            <td>
+              {{ job.application_deadline }}
+              {% if job.application_deadline < today %}
+                <span class="badge badge-warning">Expired</span>
+              {% endif %}
+            </td>
+            <td><span class="badge {{ job.status|status_badge }}">{{ job.status|labelize }}</span></td>
+            <td class="text-right">
+              <div class="table-actions">
+                <a href="{% url 'job_detail' job.job_id %}" class="btn btn-ghost btn-sm">View</a>
+                <a href="{% url 'job_edit' job.job_id %}" class="btn btn-ghost btn-sm">Edit</a>
+                {% if job.status == 'OPEN' %}
+                  <a href="{% url 'application_apply' %}?job_id={{ job.job_id }}" class="btn btn-secondary btn-sm">Apply</a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="empty-cell">No jobs match your filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

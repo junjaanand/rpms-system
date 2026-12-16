@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <a href="{% if company %}{% url 'company_detail' company.company_id %}{% else %}{% url 'company_list' %}{% endif %}" class="btn btn-ghost">&larr; Back</a>
+</div>
+
+<article class="card form-card">
+  <div class="card-header">
+    <h2 class="card-title">{{ page_title }}</h2>
+  </div>
+
+  <form method="post" class="form-grid" novalidate>
+    {% csrf_token %}
+
+    <div class="form-field">
+      <label for="company_code">Company Code</label>
+      <input type="text" id="company_code" name="company_code" value="{{ vals.company_code }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="company_name">Company Name *</label>
+      <input type="text" id="company_name" name="company_name" value="{{ vals.company_name }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="industry">Industry</label>
+      <input type="text" id="industry" name="industry" value="{{ vals.industry }}">
+    </div>
+
+    <div class="form-field">
+      <label for="company_type">Company Type</label>
+      <select id="company_type" name="company_type">
+        <option value="MNC" {% if vals.company_type == 'MNC' %}selected{% endif %}>MNC</option>
+        <option value="MID_SIZE" {% if vals.company_type == 'MID_SIZE' %}selected{% endif %}>Mid-Size</option>
+        <option value="STARTUP" {% if vals.company_type == 'STARTUP' %}selected{% endif %}>Startup</option>
+        <option value="CONSULTANCY" {% if vals.company_type == 'CONSULTANCY' %}selected{% endif %}>Consultancy</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="location">Location</label>
+      <input type="text" id="location" name="location" value="{{ vals.location }}">
+    </div>
+
+    <div class="form-field">
+      <label for="website">Website</label>
+      <input type="url" id="website" name="website" placeholder="https://..." value="{{ vals.website }}">
+    </div>
+
+    <div class="form-field">
+      <label for="hr_name">HR Contact Name</label>
+      <input type="text" id="hr_name" name="hr_name" value="{{ vals.hr_name }}">
+    </div>
+
+    <div class="form-field">
+      <label for="hr_email">HR Email</label>
+      <input type="email" id="hr_email" name="hr_email" value="{{ vals.hr_email }}">
+    </div>
+
+    <div class="form-field">
+      <label for="hr_mobile">HR Mobile (10 digits)</label>
+      <input type="text" id="hr_mobile" name="hr_mobile" maxlength="10" value="{{ vals.hr_mobile }}">
+    </div>
+
+    <div class="form-field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="ACTIVE" {% if vals.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+        <option value="INACTIVE" {% if vals.status == 'INACTIVE' %}selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+
+    <div class="form-actions form-field-full">
+      <a href="{% url 'company_list' %}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">{% if company %}Save Changes{% else %}Create Company{% endif %}</button>
+    </div>
+  </form>
+</article>
+{% endblock %}

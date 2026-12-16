@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <div class="page-subtitle">Track accepted offers through onboarding, joining confirmation, and placed status</div>
+  <a href="{% url 'placement_create' %}" class="btn btn-primary">+ Confirm Placement</a>
+</div>
+
+<section class="card filter-card">
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ filters.q }}" placeholder="Search candidate, code, company, designation...">
+    <select name="joining_status">
+      <option value="">All Joining Status</option>
+      <option value="PENDING" {% if filters.joining_status == 'PENDING' %}selected{% endif %}>Pending</option>
+      <option value="JOINED" {% if filters.joining_status == 'JOINED' %}selected{% endif %}>Joined</option>
+      <option value="NOT_JOINED" {% if filters.joining_status == 'NOT_JOINED' %}selected{% endif %}>Not Joined</option>
+      <option value="DEFERRED" {% if filters.joining_status == 'DEFERRED' %}selected{% endif %}>Deferred</option>
+      <option value="NO_SHOW" {% if filters.joining_status == 'NO_SHOW' %}selected{% endif %}>No Show</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{% url 'placement_list' %}" class="btn btn-ghost">Reset</a>
+  </form>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Company &amp; Designation</th>
+          <th>Final Package</th>
+          <th>Joining Date</th>
+          <th>Joining Status</th>
+          <th>Placement</th>
+          <th class="text-right">Update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in placements %}
+          <tr>
+            <td>
+              <a href="{% url 'candidate_detail' p.candidate_id %}" class="link-strong">{{ p.candidate.full_name }}</a>
+              <div class="mono muted small">{{ p.candidate.candidate_code }} &bull; {{ p.offer.offer_code }}</div>
+            </td>
+            <td>
+              <div><strong>{{ p.company.company_name }}</strong></div>
+              <div class="muted small">{{ p.designation }}</div>
+            </td>
+            <td class="num-col"><strong>{{ p.final_package_lpa }} LPA</strong></td>
+            <td>
+              <div>{{ p.actual_joining_date|default:p.expected_joining_date|default:"—" }}</div>
+              {% if p.expected_joining_date and p.actual_joining_date %}
+                <div class="muted small">Expected: {{ p.expected_joining_date }}</div>
+              {% endif %}
+            </td>
+            <td><span class="badge {{ p.joining_status|status_badge }}">{{ p.joining_status|labelize }}</span></td>
+            <td><span class="badge {{ p.placement_status|status_badge }}">{{ p.placement_status|labelize }}</span></td>
+            <td class="text-right">
+              {% if p.joining_status != 'JOINED' and p.placement_status == 'ACTIVE' %}
+                <form method="post" action="{% url 'placement_update' p.placement_id %}" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="joining_status" value="JOINED">
+                  <input type="hidden" name="placement_status" value="ACTIVE">
+                  <button type="submit" class="btn btn-primary btn-sm">Mark Joined</button>
+                </form>
+              {% else %}
+                <a href="{% url 'application_detail' p.offer.application_id %}" class="btn btn-ghost btn-sm">History</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="empty-cell">No placement records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

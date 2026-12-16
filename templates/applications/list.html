@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <div class="page-subtitle">Track candidate applications, eligibility results, and workflow progression</div>
+  <a href="{% url 'application_apply' %}" class="btn btn-primary">+ Eligibility Check &amp; Apply</a>
+</div>
+
+<section class="card filter-card">
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ filters.q }}" placeholder="Search app code, candidate, job, company...">
+    <select name="status">
+      <option value="">All Workflow Stages</option>
+      {% for key, label in status_choices %}
+        <option value="{{ key }}" {% if filters.status == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="eligibility">
+      <option value="">All Eligibility</option>
+      <option value="ELIGIBLE" {% if filters.eligibility == 'ELIGIBLE' %}selected{% endif %}>Eligible</option>
+      <option value="NOT_ELIGIBLE" {% if filters.eligibility == 'NOT_ELIGIBLE' %}selected{% endif %}>Not Eligible</option>
+      <option value="PENDING" {% if filters.eligibility == 'PENDING' %}selected{% endif %}>Pending</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{% url 'application_list' %}" class="btn btn-ghost">Reset</a>
+  </form>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>App Code</th>
+          <th>Candidate</th>
+          <th>Job &amp; Company</th>
+          <th>Applied</th>
+          <th>Eligibility</th>
+          <th>Workflow Stage</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+          <tr>
+            <td class="mono"><a href="{% url 'application_detail' app.application_id %}" class="link-strong">{{ app.application_code }}</a></td>
+            <td>
+              <div>{{ app.candidate.full_name }}</div>
+              <div class="muted small">{{ app.candidate.candidate_code }} &bull; {{ app.candidate.primary_technology|default:"—" }}</div>
+            </td>
+            <td>
+              <div>{{ app.job.job_title }}</div>
+              <div class="muted small">{{ app.job.company.company_name }}</div>
+            </td>
+            <td>{{ app.applied_at|date:"d M Y" }}</td>
+            <td><span class="badge {{ app.eligibility_status|status_badge }}">{{ app.eligibility_status|labelize }}</span></td>
+            <td><span class="badge {{ app.application_status|status_badge }}">{{ app.application_status|labelize }}</span></td>
+            <td class="text-right">
+              <a href="{% url 'application_detail' app.application_id %}" class="btn btn-secondary btn-sm">Manage Workflow</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="empty-cell">No applications found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

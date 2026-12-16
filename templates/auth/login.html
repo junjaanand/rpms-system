@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — RPMS Portal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='14' fill='white'%3ERP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+</head>
+<body class="login-body">
+  <div class="login-shell">
+    <section class="login-hero">
+      <div class="login-brand">
+        <div class="brand-mark brand-mark-lg">RP</div>
+        <div>
+          <div class="login-brand-name">RPMS Portal</div>
+          <div class="login-brand-sub">Recruitment &amp; Placement Management System</div>
+        </div>
+      </div>
+
+      <h1 class="login-headline">Manage the complete student placement lifecycle in one place.</h1>
+      <p class="login-copy">
+        Automate candidate screening, live eligibility verification, interview scheduling,
+        structured feedback, offer management, and confirmed placements directly on MySQL.
+      </p>
+
+      <div class="login-highlights">
+        <div class="highlight-item">
+          <strong>7-Rule Eligibility Engine</strong>
+          <span>Instant profile, deadline, percentage, backlog, and duplicate checks.</span>
+        </div>
+        <div class="highlight-item">
+          <strong>Guarded Workflow Pipeline</strong>
+          <span>Enforces valid stage transitions with full audit history.</span>
+        </div>
+        <div class="highlight-item">
+          <strong>Live Placement Analytics</strong>
+          <span>Real-time technology, company, status, and package reports.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <h2 class="login-card-title">Sign in to workspace</h2>
+        <p class="login-card-sub">Use your RPMS staff account or click a demo role below.</p>
+
+        {% if messages %}
+          <div class="alert-stack">
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" class="stack-form" id="loginForm">
+          {% csrf_token %}
+          <div class="form-field">
+            <label for="id_username">Username</label>
+            <input type="text" id="id_username" name="username" required autofocus placeholder="e.g. admin">
+          </div>
+          <div class="form-field">
+            <label for="id_password">Password</label>
+            <input type="password" id="id_password" name="password" required placeholder="Enter password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+        </form>
+
+        <div class="demo-box">
+          <div class="demo-box-title">Quick Demo Credentials</div>
+          <div class="demo-buttons">
+            <button type="button" class="demo-chip" data-user="admin" data-pass="admin123">
+              <strong>Admin</strong>
+              <span>admin / admin123</span>
+            </button>
+            <button type="button" class="demo-chip" data-user="amit.recruiter" data-pass="recruiter123">
+              <strong>Recruiter</strong>
+              <span>amit.recruiter</span>
+            </button>
+            <button type="button" class="demo-chip" data-user="neha.placement" data-pass="placement123">
+              <strong>Placement Officer</strong>
+              <span>neha.placement</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

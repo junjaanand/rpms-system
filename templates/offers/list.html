@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <div class="page-subtitle">Issue compensation offers for selected candidates and track offer acceptance</div>
+  <a href="{% url 'offer_create' %}" class="btn btn-primary">+ Create Offer</a>
+</div>
+
+<section class="card filter-card">
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ filters.q }}" placeholder="Search offer code, candidate, company, designation...">
+    <select name="status">
+      <option value="">All Status</option>
+      <option value="OFFERED" {% if filters.status == 'OFFERED' %}selected{% endif %}>Offered</option>
+      <option value="ACCEPTED" {% if filters.status == 'ACCEPTED' %}selected{% endif %}>Accepted</option>
+      <option value="REJECTED" {% if filters.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+      <option value="EXPIRED" {% if filters.status == 'EXPIRED' %}selected{% endif %}>Expired</option>
+      <option value="WITHDRAWN" {% if filters.status == 'WITHDRAWN' %}selected{% endif %}>Withdrawn</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{% url 'offer_list' %}" class="btn btn-ghost">Reset</a>
+  </form>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Offer Code</th>
+          <th>Candidate</th>
+          <th>Company &amp; Designation</th>
+          <th>Package</th>
+          <th>Offer / Joining</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for off in offers %}
+          <tr>
+            <td class="mono">{{ off.offer_code }}</td>
+            <td>
+              <a href="{% url 'application_detail' off.application_id %}" class="link-strong">{{ off.application.candidate.full_name }}</a>
+              <div class="muted small">{{ off.application.application_code }}</div>
+            </td>
+            <td>
+              <div>{{ off.designation }}</div>
+              <div class="muted small">{{ off.application.job.company.company_name }}</div>
+            </td>
+            <td class="num-col"><strong>{{ off.offered_package_lpa }} LPA</strong></td>
+            <td>
+              <div>Offer: {{ off.offer_date }}</div>
+              <div class="muted small">Join: {{ off.expected_joining_date|default:"TBD" }}</div>
+            </td>
+            <td><span class="badge {{ off.offer_status|status_badge }}">{{ off.offer_status|labelize }}</span></td>
+            <td class="text-right">
+              {% if off.offer_status == 'OFFERED' %}
+                <form method="post" action="{% url 'offer_update_status' off.offer_id %}" class="table-actions">
+                  {% csrf_token %}
+                  <button type="submit" name="offer_status" value="ACCEPTED" class="btn btn-primary btn-sm">Accept</button>
+                  <button type="submit" name="offer_status" value="REJECTED" class="btn btn-danger-outline btn-sm">Reject</button>
+                </form>
+              {% elif off.offer_status == 'ACCEPTED' and not off.placement %}
+                <a href="{% url 'placement_create' %}?offer_id={{ off.offer_id }}" class="btn btn-secondary btn-sm">Confirm Placement</a>
+              {% else %}
+                <a href="{% url 'application_detail' off.application_id %}" class="btn btn-ghost btn-sm">View</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="empty-cell">No offers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

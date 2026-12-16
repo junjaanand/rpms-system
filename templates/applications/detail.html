@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <a href="{% url 'application_list' %}" class="btn btn-ghost">&larr; Back to Applications</a>
+  <div class="btn-group">
+    {% if application.application_status in 'SHORTLISTED,INTERVIEWED' %}
+      <a href="{% url 'interview_schedule' %}?application_id={{ application.application_id }}" class="btn btn-primary">+ Schedule Interview</a>
+    {% endif %}
+    {% if application.application_status == 'SELECTED' and not offer %}
+      <a href="{% url 'offer_create' %}?application_id={{ application.application_id }}" class="btn btn-primary">+ Issue Offer</a>
+    {% endif %}
+    {% if offer and offer.offer_status == 'ACCEPTED' and not placement %}
+      <a href="{% url 'placement_create' %}?offer_id={{ offer.offer_id }}" class="btn btn-primary">Confirm Placement</a>
+    {% endif %}
+  </div>
+</div>
+
+<article class="card">
+  <div class="detail-header">
+    <div>
+      <div class="mono muted">{{ application.application_code }} &bull; Applied {{ application.applied_at|date:"d M Y, H:i" }}</div>
+      <h2 class="detail-title">{{ application.candidate.full_name }} &rarr; {{ application.job.job_title }}</h2>
+      <div class="muted">{{ application.job.company.company_name }} &bull; {{ application.job.location }}</div>
+    </div>
+    <div class="badge-group">
+      <span class="badge {{ application.eligibility_status|status_badge }}">{{ application.eligibility_status|labelize }}</span>
+      <span class="badge {{ application.application_status|status_badge }}">{{ application.application_status|labelize }}</span>
+    </div>
+  </div>
+
+  <div class="workflow-stepper" aria-label="Recruitment Workflow Stages">
+    {% for step in stepper %}
+      <div class="step-item is-{{ step.state }}">
+        <div class="step-circle">{{ forloop.counter }}</div>
+        <div class="step-label">{{ step.label }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if allowed_next %}
+    <div class="transition-box">
+      <div class="transition-title">Allowed Next Workflow Transitions</div>
+      <form method="post" action="{% url 'application_transition' application.application_id %}" class="transition-form">
+        {% csrf_token %}
+        <input type="text" name="remarks" placeholder="Optional transition remarks / recruiter notes...">
+        <div class="btn-group">
+          {% for nxt in allowed_next %}
+            <button type="submit" name="new_status" value="{{ nxt }}"
+                    class="btn {% if nxt in 'REJECTED,WITHDRAWN' %}btn-danger-outline{% else %}btn-secondary{% endif %}">
+              Move to {{ nxt|labelize }}
+            </button>
+          {% endfor %}
+        </div>
+      </form>
+    </div>
+  {% else %}
+    <div class="callout callout-neutral">
+      This application is in terminal stage <strong>{{ application.application_status|labelize }}</strong>; no further transitions are allowed.
+    </div>
+  {% endif %}
+</article>
+
+<section class="grid-2col">
+  <article class="card">
+    <div class="card-header">
+      <h2 class="card-title">Interview Rounds ({{ interviews|length }})</h2>
+      {% if application.application_status in 'SHORTLISTED,INTERVIEWED' %}
+        <a href="{% url 'interview_schedule' %}?application_id={{ application.application_id }}" class="btn btn-secondary btn-sm">+ Schedule</a>
+      {% endif %}
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Round</th>
+            <th>Date / Mode</th>
+            <th>Interviewer</th>
+            <th>Status</th>
+            <th>Feedback</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for iv in interviews %}
+            <tr>
+              <td><strong>R{{ iv.round_number }} {{ iv.round_type }}</strong></td>
+              <td>
+                <div>{{ iv.scheduled_date }} {{ iv.scheduled_time|default:"" }}</div>
+                <div class="muted small">{{ iv.mode|labelize }}</div>
+              </td>
+              <td>{{ iv.interviewer_name|default:"—" }}</td>
+              <td><span class="badge {{ iv.status|status_badge }}">{{ iv.status|labelize }}</span></td>
+              <td>
+                {% if iv.feedback %}
+                  <span class="badge {{ iv.feedback.recommendation|status_badge }}">{{ iv.feedback.recommendation|labelize }} ({{ iv.feedback.overall_rating }}/5)</span>
+                {% else %}
+                  <a href="{% url 'interview_feedback' iv.interview_id %}" class="btn btn-secondary btn-sm">Add Feedback</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty-cell">No interview rounds scheduled yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <h2 class="card-title">Offer &amp; Placement Summary</h2>
+    </div>
+    {% if offer %}
+      <dl class="detail-grid">
+        <div><dt>Offer Code</dt><dd class="mono">{{ offer.offer_code }}</dd></div>
+        <div><dt>Designation</dt><dd>{{ offer.designation }}</dd></div>
+        <div><dt>Package</dt><dd><strong>{{ offer.offered_package_lpa }} LPA</strong></dd></div>
+        <div><dt>Offer Status</dt><dd><span class="badge {{ offer.offer_status|status_badge }}">{{ offer.offer_status|labelize }}</span></dd></div>
+      </dl>
+      {% if offer.offer_status == 'OFFERED' %}
+        <form method="post" action="{% url 'offer_update_status' offer.offer_id %}" class="btn-group mt-md">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'application_detail' application.application_id %}">
+          <button type="submit" name="offer_status" value="ACCEPTED" class="btn btn-primary btn-sm">Mark Accepted</button>
+          <button type="submit" name="offer_status" value="REJECTED" class="btn btn-danger-outline btn-sm">Mark Rejected</button>
+        </form>
+      {% endif %}
+      {% if placement %}
+        <div class="callout callout-success mt-md">
+          <strong>Placement Confirmed:</strong> {{ placement.joining_status|labelize }} ({{ placement.final_package_lpa }} LPA)
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state-sm">No offer issued yet. Offers can be created once the application reaches Selected.</div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Workflow Audit History</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Transition</th>
+          <th>Remarks</th>
+          <th>Changed By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+          <tr>
+            <td>{{ h.changed_at|date:"d M Y, H:i" }}</td>
+            <td>
+              <span class="badge badge-neutral">{{ h.old_status|default:"START"|labelize }}</span>
+              &rarr;
+              <span class="badge {{ h.new_status|status_badge }}">{{ h.new_status|labelize }}</span>
+            </td>
+            <td>{{ h.remarks|default:"—" }}</td>
+            <td>{{ h.changed_by.full_name }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty-cell">No status history entries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

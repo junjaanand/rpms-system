@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <a href="{% url 'application_list' %}" class="btn btn-ghost">&larr; Back to Applications</a>
+</div>
+
+<section class="grid-2col">
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Apply for Job</h2>
+        <p class="card-sub">Select a candidate and job to run the live 7-rule eligibility check before submitting.</p>
+      </div>
+    </div>
+
+    <form method="post" class="stack-form" id="applyForm" data-eligibility-url="{% url 'api_check_eligibility' %}">
+      {% csrf_token %}
+
+      <div class="form-field">
+        <label for="candidate_id">Candidate *</label>
+        <select id="candidate_id" name="candidate_id" required>
+          <option value="">Choose candidate...</option>
+          {% for c in candidates %}
+            <option value="{{ c.candidate_id }}" {% if selected_candidate_id == c.candidate_id|stringformat:"s" %}selected{% endif %}>
+              {{ c.candidate_code }} — {{ c.full_name }} ({{ c.primary_technology|default:"General" }}, {{ c.percentage }}%, {{ c.profile_status }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="job_id">Job Opening *</label>
+        <select id="job_id" name="job_id" required>
+          <option value="">Choose job...</option>
+          {% for j in jobs %}
+            <option value="{{ j.job_id }}" {% if selected_job_id == j.job_id|stringformat:"s" %}selected{% endif %}>
+              {{ j.job_code }} — {{ j.job_title }} @ {{ j.company.company_name }} [{{ j.status }}, min {{ j.min_percentage|default:"0" }}%]
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="source">Application Source</label>
+        <select id="source" name="source">
+          <option value="Portal" {% if selected_source == 'Portal' %}selected{% endif %}>Portal</option>
+          <option value="Internal" {% if selected_source == 'Internal' %}selected{% endif %}>Internal</option>
+          <option value="Recruiter" {% if selected_source == 'Recruiter' %}selected{% endif %}>Recruiter</option>
+          <option value="Referral" {% if selected_source == 'Referral' %}selected{% endif %}>Referral</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" id="checkEligibilityBtn">Check Eligibility</button>
+        <button type="submit" class="btn btn-primary" id="submitApplicationBtn">Submit Application</button>
+      </div>
+    </form>
+  </article>
+
+  <article class="card" id="eligibilityCard">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Live Eligibility Scorecard</h2>
+        <p class="card-sub">Every business rule is checked against live MySQL records</p>
+      </div>
+    </div>
+
+    <div id="eligibilityResultContainer">
+      {% if preview_result %}
+        <div class="verdict-banner {% if preview_result.eligible %}verdict-pass{% else %}verdict-fail{% endif %}">
+          <strong>{% if preview_result.eligible %}ELIGIBLE{% else %}NOT ELIGIBLE{% endif %}</strong>
+          <span>
+            {% if preview_result.eligible %}
+              Candidate meets all eligibility requirements for this job.
+            {% else %}
+              {{ preview_result.reasons|join:"; " }}
+            {% endif %}
+          </span>
+        </div>
+        <ul class="rule-checklist">
+          {% for chk in preview_result.checks %}
+            <li class="rule-item {% if chk.passed %}is-pass{% else %}is-fail{% endif %}">
+              <span class="rule-icon">{% if chk.passed %}&#10003;{% else %}&#10007;{% endif %}</span>
+              <div>
+                <strong>{{ chk.label }}</strong>
+                <div class="muted small">{{ chk.detail }}</div>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">
+          <strong>Select a Candidate &amp; Job</strong>
+          <p>Eligibility rules will evaluate automatically and show exact pass/fail reasons.</p>
+        </div>
+      {% endif %}
+    </div>
+  </article>
+</section>
+{% endblock %}

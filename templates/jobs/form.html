@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <a href="{% if job %}{% url 'job_detail' job.job_id %}{% else %}{% url 'job_list' %}{% endif %}" class="btn btn-ghost">&larr; Back</a>
+</div>
+
+<article class="card form-card">
+  <div class="card-header">
+    <h2 class="card-title">{{ page_title }}</h2>
+  </div>
+
+  <form method="post" class="form-grid" novalidate>
+    {% csrf_token %}
+
+    <div class="form-field">
+      <label for="job_code">Job Code</label>
+      <input type="text" id="job_code" name="job_code" value="{{ vals.job_code }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="company_id">Company *</label>
+      <select id="company_id" name="company_id" required>
+        <option value="">Select company...</option>
+        {% for comp in companies %}
+          <option value="{{ comp.company_id }}" {% if vals.company_id == comp.company_id|stringformat:"s" %}selected{% endif %}>
+            {{ comp.company_name }} ({{ comp.company_code }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="job_title">Job Title *</label>
+      <input type="text" id="job_title" name="job_title" value="{{ vals.job_title }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="employment_type">Employment Type</label>
+      <select id="employment_type" name="employment_type">
+        <option value="FULL_TIME" {% if vals.employment_type == 'FULL_TIME' %}selected{% endif %}>Full Time</option>
+        <option value="INTERNSHIP" {% if vals.employment_type == 'INTERNSHIP' %}selected{% endif %}>Internship</option>
+        <option value="CONTRACT" {% if vals.employment_type == 'CONTRACT' %}selected{% endif %}>Contract</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="location">Location *</label>
+      <input type="text" id="location" name="location" value="{{ vals.location }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="openings">Openings *</label>
+      <input type="number" min="1" id="openings" name="openings" value="{{ vals.openings }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="min_package_lpa">Min Package (LPA)</label>
+      <input type="number" step="0.1" min="0" id="min_package_lpa" name="min_package_lpa" value="{{ vals.min_package_lpa }}">
+    </div>
+
+    <div class="form-field">
+      <label for="max_package_lpa">Max Package (LPA)</label>
+      <input type="number" step="0.1" min="0" id="max_package_lpa" name="max_package_lpa" value="{{ vals.max_package_lpa }}">
+    </div>
+
+    <div class="form-field">
+      <label for="min_percentage">Min Percentage</label>
+      <input type="number" step="0.1" min="0" max="100" id="min_percentage" name="min_percentage" value="{{ vals.min_percentage }}">
+    </div>
+
+    <div class="form-field">
+      <label for="max_backlogs">Max Backlogs *</label>
+      <input type="number" min="0" id="max_backlogs" name="max_backlogs" value="{{ vals.max_backlogs }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="min_passing_year">Min Passing Year</label>
+      <input type="number" min="2000" max="2035" id="min_passing_year" name="min_passing_year" value="{{ vals.min_passing_year }}">
+    </div>
+
+    <div class="form-field">
+      <label for="max_passing_year">Max Passing Year</label>
+      <input type="number" min="2000" max="2035" id="max_passing_year" name="max_passing_year" value="{{ vals.max_passing_year }}">
+    </div>
+
+    <div class="form-field">
+      <label for="posted_date">Posted Date *</label>
+      <input type="date" id="posted_date" name="posted_date" value="{{ vals.posted_date }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="application_deadline">Application Deadline *</label>
+      <input type="date" id="application_deadline" name="application_deadline" value="{{ vals.application_deadline }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="qualification_rule">Qualification Rule</label>
+      <input type="text" id="qualification_rule" name="qualification_rule" placeholder="e.g. BE/BTech/MCA" value="{{ vals.qualification_rule }}">
+    </div>
+
+    <div class="form-field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="OPEN" {% if vals.status == 'OPEN' %}selected{% endif %}>Open</option>
+        <option value="DRAFT" {% if vals.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+        <option value="CLOSED" {% if vals.status == 'CLOSED' %}selected{% endif %}>Closed</option>
+        <option value="CANCELLED" {% if vals.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+      </select>
+    </div>
+
+    <div class="form-field form-field-full">
+      <label>Required Skills</label>
+      <div class="checkbox-grid">
+        {% for s in skills %}
+          <label class="check-pill">
+            <input type="checkbox" name="skills" value="{{ s.skill_id }}" {% if s.skill_id in selected_skill_ids %}checked{% endif %}>
+            <span>{{ s.skill_name }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="form-actions form-field-full">
+      <a href="{% url 'job_list' %}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">{% if job %}Save Changes{% else %}Publish Job{% endif %}</button>
+    </div>
+  </form>
+</article>
+{% endblock %}

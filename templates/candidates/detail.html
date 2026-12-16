@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <div class="breadcrumb-links">
+    <a href="{% url 'candidate_list' %}">&larr; Back to Candidates</a>
+  </div>
+  <div class="btn-group">
+    <a href="{% url 'application_apply' %}?candidate_id={{ candidate.candidate_id }}" class="btn btn-primary">Apply for Job</a>
+    <a href="{% url 'candidate_edit' candidate.candidate_id %}" class="btn btn-secondary">Edit Profile</a>
+    <form method="post" action="{% url 'candidate_toggle_status' candidate.candidate_id %}" class="inline-form"
+          data-confirm="Are you sure you want to {% if candidate.profile_status == 'ACTIVE' %}deactivate{% else %}activate{% endif %} {{ candidate.full_name }}?">
+      {% csrf_token %}
+      <button type="submit" class="btn {% if candidate.profile_status == 'ACTIVE' %}btn-danger-outline{% else %}btn-secondary{% endif %}">
+        {% if candidate.profile_status == 'ACTIVE' %}Deactivate{% else %}Activate{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+<section class="grid-2col">
+  <article class="card">
+    <div class="detail-header">
+      <div>
+        <div class="mono muted">{{ candidate.candidate_code }}</div>
+        <h2 class="detail-title">{{ candidate.full_name }}</h2>
+      </div>
+      <div class="badge-group">
+        <span class="badge {{ candidate.profile_status|status_badge }}">{{ candidate.profile_status|labelize }}</span>
+        <span class="badge {{ candidate.placement_status|status_badge }}">{{ candidate.placement_status|labelize }}</span>
+      </div>
+    </div>
+
+    <dl class="detail-grid">
+      <div><dt>Email</dt><dd>{{ candidate.email }}</dd></div>
+      <div><dt>Mobile</dt><dd>{{ candidate.mobile }}</dd></div>
+      <div><dt>Qualification</dt><dd>{{ candidate.qualification }}</dd></div>
+      <div><dt>Passing Year</dt><dd>{{ candidate.passing_year }}</dd></div>
+      <div><dt>Percentage</dt><dd><strong>{{ candidate.percentage|default:"—" }}%</strong></dd></div>
+      <div><dt>Backlog Count</dt><dd>{{ candidate.backlog_count }}</dd></div>
+      <div><dt>Primary Technology</dt><dd>{{ candidate.primary_technology|default:"—" }}</dd></div>
+      <div><dt>College / University</dt><dd>{{ candidate.college|default:"—" }} {% if candidate.university %}({{ candidate.university }}){% endif %}</dd></div>
+      <div><dt>Current Location</dt><dd>{{ candidate.current_location|default:"—" }}</dd></div>
+      <div><dt>Preferred Location</dt><dd>{{ candidate.preferred_location|default:"—" }}</dd></div>
+    </dl>
+
+    <div class="detail-section">
+      <h3>Skills</h3>
+      <div class="chip-list">
+        {% for cs in candidate_skills %}
+          <span class="chip {% if cs.is_primary %}chip-primary{% endif %}">
+            {{ cs.skill.skill_name }} ({{ cs.proficiency_level|default:"INTERMEDIATE"|labelize }})
+          </span>
+        {% empty %}
+          <span class="muted">No skills tagged yet.</span>
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <h2 class="card-title">Placement &amp; Application History</h2>
+    </div>
+
+    {% if placements %}
+      <div class="callout callout-success">
+        <strong>Placed!</strong>
+        {% for p in placements %}
+          <div>{{ p.designation }} at <strong>{{ p.company.company_name }}</strong> ({{ p.final_package_lpa }} LPA) &mdash; {{ p.joining_status|labelize }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>App Code</th>
+            <th>Job &amp; Company</th>
+            <th>Eligibility</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+            <tr>
+              <td class="mono">{{ app.application_code }}</td>
+              <td>
+                <div>{{ app.job.job_title }}</div>
+                <div class="muted small">{{ app.job.company.company_name }}</div>
+              </td>
+              <td><span class="badge {{ app.eligibility_status|status_badge }}">{{ app.eligibility_status|labelize }}</span></td>
+              <td><span class="badge {{ app.application_status|status_badge }}">{{ app.application_status|labelize }}</span></td>
+              <td><a href="{% url 'application_detail' app.application_id %}" class="btn btn-ghost btn-sm">Track</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty-cell">No applications submitted yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+{% endblock %}

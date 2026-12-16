@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load rpms_tags %}
+
+{% block content %}
+<div class="page-actions-bar">
+  <a href="{% url 'interview_list' %}" class="btn btn-ghost">&larr; Back to Interviews</a>
+  <a href="{% url 'application_detail' interview.application_id %}" class="btn btn-secondary">View Application</a>
+</div>
+
+<section class="grid-2col">
+  <article class="card">
+    <div class="detail-header">
+      <div>
+        <div class="mono muted">{{ interview.application.application_code }}</div>
+        <h2 class="detail-title">{{ interview.application.candidate.full_name }}</h2>
+        <div class="muted">{{ interview.application.job.job_title }} @ {{ interview.application.job.company.company_name }}</div>
+      </div>
+      <span class="badge {{ interview.status|status_badge }}">Round {{ interview.round_number }} &bull; {{ interview.status|labelize }}</span>
+    </div>
+    <dl class="detail-grid">
+      <div><dt>Round Type</dt><dd>{{ interview.round_type|labelize }}</dd></div>
+      <div><dt>Mode</dt><dd>{{ interview.mode|labelize }}</dd></div>
+      <div><dt>Scheduled Date</dt><dd>{{ interview.scheduled_date }} {{ interview.scheduled_time|default:"" }}</dd></div>
+      <div><dt>Interviewer</dt><dd>{{ interview.interviewer_name|default:"—" }}</dd></div>
+      <div><dt>Meeting / Location</dt><dd>{{ interview.meeting_or_location|default:"—" }}</dd></div>
+    </dl>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <h2 class="card-title">Interview Feedback</h2>
+    </div>
+
+    {% if existing_feedback %}
+      <dl class="detail-grid">
+        <div><dt>Technical Rating</dt><dd><strong>{{ existing_feedback.technical_rating }}/5</strong></dd></div>
+        <div><dt>Communication Rating</dt><dd><strong>{{ existing_feedback.communication_rating }}/5</strong></dd></div>
+        <div><dt>Problem Solving</dt><dd><strong>{{ existing_feedback.problem_solving_rating }}/5</strong></dd></div>
+        <div><dt>Overall Rating</dt><dd><strong>{{ existing_feedback.overall_rating }}/5</strong></dd></div>
+        <div><dt>Recommendation</dt><dd><span class="badge {{ existing_feedback.recommendation|status_badge }}">{{ existing_feedback.recommendation|labelize }}</span></dd></div>
+        <div><dt>Submitted By</dt><dd>{{ existing_feedback.submitted_by.full_name }}</dd></div>
+      </dl>
+      <div class="detail-section">
+        <h3>Remarks</h3>
+        <p>{{ existing_feedback.remarks|default:"No remarks entered." }}</p>
+      </div>
+    {% else %}
+      <form method="post" class="form-grid">
+        {% csrf_token %}
+
+        <div class="form-field">
+          <label for="technical_rating">Technical Rating (0–5) *</label>
+          <input type="number" step="0.5" min="0" max="5" id="technical_rating" name="technical_rating" value="4.0" required>
+        </div>
+
+        <div class="form-field">
+          <label for="communication_rating">Communication Rating (0–5) *</label>
+          <input type="number" step="0.5" min="0" max="5" id="communication_rating" name="communication_rating" value="4.0" required>
+        </div>
+
+        <div class="form-field">
+          <label for="problem_solving_rating">Problem Solving (0–5) *</label>
+          <input type="number" step="0.5" min="0" max="5" id="problem_solving_rating" name="problem_solving_rating" value="4.0" required>
+        </div>
+
+        <div class="form-field">
+          <label for="recommendation">Result / Recommendation *</label>
+          <select id="recommendation" name="recommendation" required>
+            <option value="SELECTED">Selected (Advance to Offer)</option>
+            <option value="NEXT_ROUND">Next Round</option>
+            <option value="ON_HOLD">On Hold</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+
+        <div class="form-field form-field-full">
+          <label for="remarks">Evaluation Remarks</label>
+          <textarea id="remarks" name="remarks" rows="3" placeholder="Strengths, feedback, and decision summary..."></textarea>
+        </div>
+
+        <div class="form-actions form-field-full">
+          <button type="submit" class="btn btn-primary">Submit Feedback</button>
+        </div>
+      </form>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}
