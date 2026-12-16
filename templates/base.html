@@ -94,7 +94,7 @@
             <div class="user-avatar">{{ request.user.username|slice:":1"|upper }}</div>
             <div class="user-meta">
               <div class="user-name">{{ portal_user.full_name|default:request.user.username }}</div>
-              <div class="user-role">{{ portal_role_name }}</div>
+              {% if portal_role_name %}<div class="user-role">{{ portal_role_name }}</div>{% endif %}
             </div>
             <form action="{% url 'logout' %}" method="post" class="inline-form">
               {% csrf_token %}

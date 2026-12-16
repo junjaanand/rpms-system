@@ -169,7 +169,11 @@ def candidate_toggle_status(request, candidate_id: int):
     if request.method != 'POST':
         return redirect('candidate_detail', candidate_id=candidate_id)
     candidate = get_object_or_404(Candidate, candidate_id=candidate_id)
-    actor = require_actor(request)
+    try:
+        actor = require_actor(request)
+    except ValueError as exc:
+        messages.error(request, str(exc))
+        return redirect('candidate_detail', candidate_id=candidate.candidate_id)
     new_status = 'INACTIVE' if candidate.profile_status == 'ACTIVE' else 'ACTIVE'
     candidate.profile_status = new_status
     candidate.save(update_fields=['profile_status', 'updated_at'])

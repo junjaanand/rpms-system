@@ -103,7 +103,11 @@ def interview_update_status(request, interview_id: int):
     interview = get_object_or_404(InterviewRound, interview_id=interview_id)
     new_status = (request.POST.get('status') or '').strip().upper()
     if new_status in {'SCHEDULED', 'COMPLETED', 'RESCHEDULED', 'CANCELLED', 'NO_SHOW'}:
-        actor = require_actor(request)
+        try:
+            actor = require_actor(request)
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            return redirect(request.POST.get('next') or 'interview_list')
         interview.status = new_status
         interview.save(update_fields=['status'])
         log_activity(

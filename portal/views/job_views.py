@@ -180,7 +180,11 @@ def job_toggle_status(request, job_id: int):
     if request.method != 'POST':
         return redirect('job_detail', job_id=job_id)
     job = get_object_or_404(Job, job_id=job_id)
-    actor = require_actor(request)
+    try:
+        actor = require_actor(request)
+    except ValueError as exc:
+        messages.error(request, str(exc))
+        return redirect('job_detail', job_id=job.job_id)
     new_status = 'CLOSED' if job.status == 'OPEN' else 'OPEN'
     job.status = new_status
     job.save(update_fields=['status'])

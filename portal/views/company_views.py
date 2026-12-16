@@ -140,7 +140,11 @@ def company_toggle_status(request, company_id: int):
     if request.method != 'POST':
         return redirect('company_detail', company_id=company_id)
     company = get_object_or_404(Company, company_id=company_id)
-    actor = require_actor(request)
+    try:
+        actor = require_actor(request)
+    except ValueError as exc:
+        messages.error(request, str(exc))
+        return redirect('company_detail', company_id=company.company_id)
     new_status = 'INACTIVE' if company.status == 'ACTIVE' else 'ACTIVE'
     company.status = new_status
     company.save(update_fields=['status'])

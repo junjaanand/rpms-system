@@ -17,6 +17,7 @@ activity_log.txt
 *.log
 .env
 .env.*
+!.env.example
 
 # OS / IDE temp files
 .DS_Store

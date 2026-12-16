@@ -396,6 +396,13 @@ def update_placement_joining(
     placement_status: str,
     actor: PortalUser,
 ) -> Placement:
+    valid_joining = {'PENDING', 'JOINED', 'NOT_JOINED', 'DEFERRED', 'NO_SHOW'}
+    valid_placement = {'ACTIVE', 'CANCELLED'}
+    if joining_status not in valid_joining:
+        raise BusinessValidationError('Invalid joining status.')
+    if placement_status not in valid_placement:
+        raise BusinessValidationError('Invalid placement status.')
+
     placement = Placement.objects.select_related(
         'candidate', 'company', 'offer', 'offer__application'
     ).filter(placement_id=placement_id).first()
@@ -422,11 +429,11 @@ def update_placement_joining(
                 actor=actor,
                 remarks=f'Confirmed joining at {placement.company.company_name}',
             )
-    elif placement_status == 'CANCELLED':
+    else:
         has_other_joined = Placement.objects.filter(
             candidate=candidate, joining_status='JOINED', placement_status='ACTIVE'
         ).exclude(placement_id=placement.placement_id).exists()
-        if not has_other_joined:
+        if not has_other_joined and candidate.placement_status != 'NOT_PLACED':
             candidate.placement_status = 'NOT_PLACED'
             candidate.save(update_fields=['placement_status', 'updated_at'])
 
