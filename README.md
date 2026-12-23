@@ -8,7 +8,7 @@ Django + MySQL + Pure HTML/CSS/JS web application (plus the original Python cons
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 2. Configure environment variables (copy `.env.example` to `.env` and set a strong `DJANGO_SECRET_KEY`):
@@ -22,7 +22,7 @@ Copy-Item .env.example .env
 3. Initialize the MySQL schema **before** running Django migrations.
    All 17 RPMS domain models in `portal/models.py` use `managed = False` mapped to `sql/rpms_schema.sql`, so `manage.py migrate` only creates Django's built-in `auth_*`, `admin_*`, `contenttypes`, and `sessions` tables — it does **not** create the RPMS tables.
 
-   Ensure MySQL 8.x is running on `localhost:3306` and verify credentials in `rpms/util/db_connection.py` (`root` / `root` / `recruitment_portal`).
+   Ensure MySQL 8.x is running on `localhost:3306` and set your local MySQL credentials (`<your-user>` / `<your-password>` / `recruitment_portal`) in `rpms/util/db_connection.py`.
 
    **Option A — Schema + Sample Data (recommended for local demo):**
    Run `sql/rpms_schema.sql` first, then `sql/rpms_sample_data.sql` (or run `sql/rpms_full_setup.sql`, which combines both):
@@ -43,14 +43,14 @@ Get-Content -Raw sql\rpms_schema.sql | & "C:\Program Files\MySQL\MySQL Server 8.
 4. Run Django auth/session migrations and seed demo staff accounts + active sample job deadlines:
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py seed_demo_refresh
+.venv\Scripts\python.exe manage.py migrate
+.venv\Scripts\python.exe manage.py seed_demo_refresh
 ```
 
 ## Run the Web Application
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
 Open **http://127.0.0.1:8000/** in your browser.
@@ -65,11 +65,11 @@ Demo accounts (also available via one-click fill buttons on `/login/`):
 The test runner creates an isolated `test_recruitment_portal` database, executes `sql/rpms_schema.sql`, and runs Django's test suite without modifying your live `recruitment_portal` data:
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py test portal -v 2
+.venv\Scripts\python.exe manage.py test portal -v 2
 ```
 
 ## Run the Original Console CLI
 
 ```powershell
-.\.venv\Scripts\python.exe main.py
+.venv\Scripts\python.exe main.py
 ```
