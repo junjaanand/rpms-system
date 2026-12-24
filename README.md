@@ -24,18 +24,20 @@ Copy-Item .env.example .env
 
    Ensure MySQL 8.x is running on `localhost:3306` and set your local MySQL credentials (`<your-user>` / `<your-password>` / `recruitment_portal`) in `rpms/util/db_connection.py`.
 
+   > **Warning:** `sql/rpms_schema.sql` (and `sql/rpms_full_setup.sql`) begins with `DROP DATABASE IF EXISTS recruitment_portal;` and recreates the database from scratch. **Running it again deletes all existing data** in `recruitment_portal`, so skip this step if your database is already set up with data you want to keep.
+
    **Option A — Schema + Sample Data (recommended for local demo):**
    Run `sql/rpms_schema.sql` first, then `sql/rpms_sample_data.sql` (or run `sql/rpms_full_setup.sql`, which combines both):
 
 ```powershell
-Get-Content -Raw sql\rpms_schema.sql | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4
-Get-Content -Raw sql\rpms_sample_data.sql | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4
+Get-Content -Raw sql\rpms_schema.sql | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u <your-user> -p --default-character-set=utf8mb4
+Get-Content -Raw sql\rpms_sample_data.sql | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u <your-user> -p --default-character-set=utf8mb4
 ```
 
    **Option B — Clean Schema Only (no sample rows):**
 
 ```powershell
-Get-Content -Raw sql\rpms_schema.sql | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4
+Get-Content -Raw sql\rpms_schema.sql | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u <your-user> -p --default-character-set=utf8mb4
 ```
 
    *(Note: If you alter any table or column in `sql/rpms_schema.sql`, update the corresponding `managed = False` model in `portal/models.py` to keep them in sync.)*
